@@ -122,14 +122,6 @@ export const PLAY_FEATURES = [
         tone: "paper",
       },
       {
-        src: "/images/stitch/cross-stitch-artwork.webp",
-        alt: "Blue and gray stitched portrait with a framed detail and globe motif",
-        width: 1879,
-        height: 2304,
-        layout: "trio",
-        tone: "paper",
-      },
-      {
         src: "/images/stitch/pug-cross-stitch.webp",
         alt: "Framed cross-stitch portrait of a pug with pink decorative borders and script lettering",
         width: 1254,

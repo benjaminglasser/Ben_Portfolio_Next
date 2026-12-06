@@ -130,8 +130,8 @@ export const PLAY_FEATURES = [
         tone: "paper",
       },
       {
-        src: "/images/stitch/heart-wall-art.webp",
-        alt: "Framed red cross-stitch heart with flowers on ivory fabric",
+        src: "/images/stitch/pug-cross-stitch.webp",
+        alt: "Framed cross-stitch portrait of a pug with pink decorative borders and script lettering",
         width: 1254,
         height: 1254,
         layout: "trio",

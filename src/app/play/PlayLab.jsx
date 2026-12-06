@@ -110,6 +110,13 @@ const BuildCard = ({ build, index }) => {
 
 // A standalone project: title in the label rail, bento of images, then text.
 const FeatureSection = ({ feature, labelNo }) => {
+  const galleryRows = feature.gallery?.reduce((rows, item) => {
+    const lastRow = rows[rows.length - 1];
+    if (lastRow?.[0].layout === item.layout) lastRow.push(item);
+    else rows.push([item]);
+    return rows;
+  }, []);
+
   return (
     <section id={feature.id} className="grid-ed mt-20 md:mt-28 scroll-mt-24" aria-labelledby={`feature-${feature.id}`}>
       <div className="col-span-12 md:col-span-2 mb-6 md:mb-0">
@@ -146,43 +153,83 @@ const FeatureSection = ({ feature, labelNo }) => {
             )}
           </div>
         </div>
-        <div className={`feature-bento ${feature.compact ? "md:max-w-[70%]" : ""}`}>
-          {feature.rows.map((row, r) => (
-            <div key={r} className="feature-bento__row">
-              {row.map((img) => (
-                <div
-                  key={img.alt}
-                  className="feature-bento__cell"
-                  style={{ flexGrow: img.ratio, aspectRatio: img.naturalHeight ? undefined : img.ratio }}
-                >
-                  {img.embed ? (
-                    <VideoPlayerExternal
-                      src={img.embed}
-                      className="h-full"
-                      poster={img.poster}
-                    />
-                  ) : img.video ? (
-                    <LazyVideo
-                      src={img.video}
-                      aria-label={img.alt}
-                      className={`block w-full bg-[#0d0d0d] ${img.naturalHeight ? "h-auto" : "h-full object-cover"}`}
-                    />
-                  ) : (
-                  <ImageWithLoader
-                    src={img.src}
-                    alt={img.alt}
-                    width="100"
-                    height="100"
-                    wrapperClassName="!rounded-none h-full"
-                    sizes="(max-width: 768px) 100vw, 58vw"
-                    quality={100}
-                  />
-                  )}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
+        {feature.gallery ? (
+          <div
+            className="stitch-gallery"
+            role="group"
+            aria-label="Stitch editor, chart, and finished artwork"
+          >
+            {galleryRows.map((row) => (
+              <div key={row[0].layout} className="stitch-gallery__row">
+                {row.map((img) => (
+                  <figure
+                    key={img.video || img.src}
+                    className={`stitch-gallery__item stitch-gallery__item--${img.layout} stitch-gallery__item--${img.tone}`}
+                    style={{ aspectRatio: `${img.width} / ${img.height}`, flexGrow: img.width / img.height }}
+                  >
+                    {img.video ? (
+                      <LazyVideo
+                        src={img.video}
+                        poster={img.poster}
+                        aria-label={img.alt}
+                        className="stitch-gallery__video"
+                      />
+                    ) : (
+                      <ImageWithLoader
+                        src={img.src}
+                        alt={img.alt}
+                        width={img.width}
+                        height={img.height}
+                        className="stitch-gallery__image"
+                        wrapperClassName="stitch-gallery__loader !rounded-none h-full"
+                        sizes="(max-width: 767px) 100vw, (max-width: 1100px) 80vw, 58vw"
+                        loading="lazy"
+                      />
+                    )}
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className={`feature-bento ${feature.compact ? "md:max-w-[70%]" : ""}`}>
+            {feature.rows.map((row, r) => (
+              <div key={r} className="feature-bento__row">
+                {row.map((img) => (
+                  <div
+                    key={img.alt}
+                    className="feature-bento__cell"
+                    style={{ flexGrow: img.ratio, aspectRatio: img.naturalHeight ? undefined : img.ratio }}
+                  >
+                    {img.embed ? (
+                      <VideoPlayerExternal
+                        src={img.embed}
+                        className="h-full"
+                        poster={img.poster}
+                      />
+                    ) : img.video ? (
+                      <LazyVideo
+                        src={img.video}
+                        aria-label={img.alt}
+                        className={`block w-full bg-[#0d0d0d] ${img.naturalHeight ? "h-auto" : "h-full object-cover"}`}
+                      />
+                    ) : (
+                      <ImageWithLoader
+                        src={img.src}
+                        alt={img.alt}
+                        width="100"
+                        height="100"
+                        wrapperClassName="!rounded-none h-full"
+                        sizes="(max-width: 768px) 100vw, 58vw"
+                        quality={100}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -371,8 +418,11 @@ const PlayLab = ({ beforePosters }) => {
 
       {features.map((f, i) => (
         <div key={f.id} className="contents">
-        {f.id === "posters" && beforePosters?.(pad((SHOW_BENCH ? 3 : 2) + i))}
-        <FeatureSection key={f.id} feature={f} labelNo={pad((SHOW_BENCH ? 3 : 2) + i + (beforePosters && postersIndex >= 0 && i >= postersIndex ? 1 : 0))} />
+          {f.id === "posters" && beforePosters?.(pad((SHOW_BENCH ? 3 : 2) + i))}
+          <FeatureSection
+            feature={f}
+            labelNo={pad((SHOW_BENCH ? 3 : 2) + i + (beforePosters && postersIndex >= 0 && i >= postersIndex ? 1 : 0))}
+          />
         </div>
       ))}
 
